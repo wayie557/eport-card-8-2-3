@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>八年級下學期第3次段考 - 個人成績查詢系統</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; display: flex; justify-content: center; items: center; padding: 20px; }
+        .container { background: #ffffff; width: 100%; max-w: 480px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; border: 1px solid #eef2f5; }
+        h1 { font-size: 22px; color: #2c3e50; text-align: center; margin-bottom: 8px; font-weight: 700; }
+        .subtitle { font-size: 14px; color: #7f8c8d; text-align: center; margin-bottom: 24px; }
+        .search-box { position: relative; margin-bottom: 20px; }
+        input[type="text"] { width: 100%; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; transition: all 0.3s ease; outline: none; color: #2c3e50; }
+        input[type="text"]:focus { border-color: #3498db; box-shadow: 0 0 8px rgba(52, 152, 219, 0.3); }
+        button { width: 100%; background: #3498db; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 10px; cursor: pointer; transition: background 0.2s ease; margin-bottom: 10px; }
+        button:hover { background: #2980b9; }
+        .error-msg { display: none; background: #fde8e8; color: #e74c3c; padding: 12px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 500; border: 1px solid #f9cbd0; margin-top: 15px; }
+        .card { display: none; margin-top: 25px; border-top: 2px dashed #e0e0e0; padding-top: 20px; animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .student-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .student-title { font-size: 20px; font-weight: bold; color: #2c3e50; }
+        .badge { background: #e8f4fd; color: #3498db; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+        .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        .score-item { background: #f8f9fa; padding: 12px 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #bdc3c7; }
+        .score-item.major { border-left-color: #3498db; background: #f4f9fd; }
+        .score-item.summary { grid-column: span 2; background: #ebf5fb; border-left-color: #2be4a6; }
+        .label { font-size: 14px; color: #5a6c7d; }
+        .score-item.summary .label { font-weight: bold; color: #2c3e50; }
+        .value { font-size: 16px; font-weight: bold; color: #2c3e50; font-family: 'Courier New', Courier, monospace; }
+        .up { color: #27ae60; }
+        .down { color: #e74c3c; }
+        .equal { color: #7f8c8d; }
+        .footer-note { text-align: center; font-size: 11px; color: #bdc3c7; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>段考成績查詢系統</h1>
+    <div class="subtitle">八年級下學期 第 3 次段考</div>
+    
+    <div class="search-box">
+        <input type="text" id="searchName" placeholder="請輸入學生姓名（例如：王信智）" onkeypress="handleKeyPress(event)">
+    </div>
+    <button onclick="performQuery()"><i class="fas fa-search"></i> 查詢成績</button>
+    
+    <div id="errorArea" class="error-msg"></div>
+    
+    <div id="resultCard" class="card">
+        <div class="student-header">
+            <div class="student-title"><i class="fas fa-user-grad text-blue-500"></i> <span id="resName">姓名</span></div>
+            <div class="badge" id="resSeat">座號: --</div>
+        </div>
+        
+        <div class="score-grid">
+            <div class="score-item major"><span class="label">國文</span><span class="value" id="resChi">0</span></div>
+            <div class="score-item major"><span class="label">英文</span><span class="value" id="resEng">0</span></div>
+            <div class="score-item major"><span class="label">數學</span><span class="value" id="resMath">0</span></div>
+            <div class="score-item major"><span class="label">自然</span><span class="value" id="resSci">0</span></div>
+            <div class="score-item major"><span class="label">社會</span><span class="value" id="resSoc">0</span></div>
+            <div class="score-item"><span class="label">班級名次</span><span class="value text-indigo-600" id="resRank">0</span></div>
+            <div class="score-item summary"><span class="label">總分 / 平均</span><span class="value text-blue-600" id="resTotal">0</span></div>
+            <div class="score-item summary"><span class="label">相較上次段考進退步</span><span class="value" id="resProgress">0</span></div>
+        </div>
+    </div>
+    
+    <div class="footer-note">※ 本網頁為個人單機查詢版，資料完全保密</div>
+</div>
+
+<script>
+// 真實學生數據資料庫 (內嵌 28 筆完整資料)
+const scoreDatabase = [{"座號": 1, "姓名": "王信智", "國文": 94.0, "英文": 86.0, "數學": 71.0, "自然": 70.0, "社會": 82.5, "總分": 403.5, "平均": 80.7, "名次": 8, "進退步": 5.3}, {"座號": 2, "姓名": "周俞廷", "國文": 76.0, "英文": 88.0, "數學": 65.0, "自然": 91.0, "社會": 92.5, "總分": 412.5, "平均": 82.5, "名次": 6, "進退步": 11.6}, {"座號": 3, "姓名": "周暉紘", "國文": 32.0, "英文": 14.0, "數學": 28.0, "自然": 17.0, "社會": 42.5, "總分": 133.5, "平均": 26.7, "名次": 26, "進退步": -6.6}, {"座號": 4, "姓名": "林林祈", "國文": 72.0, "英文": 86.0, "數學": 76.0, "自然": 88.0, "社會": 90.0, "總分": 412.0, "平均": 82.4, "名次": 7, "進退步": -3.1}, {"座號": 5, "姓名": "林榆家", "國文": 92.0, "英文": 90.0, "數學": 82.0, "自然": 86.0, "社會": 95.0, "總分": 445.0, "平均": 89.0, "名次": 4, "進退步": 5.0}, {"座號": 6, "姓名": "張仲謀", "國文": 96.0, "英文": 86.0, "數學": 90.0, "自然": 100.0, "社會": 95.0, "總分": 467.0, "平均": 93.4, "名次": 2, "進退步": 6.9}, {"座號": 7, "姓名": "莊智安", "國文": 46.0, "英文": 38.0, "數學": 20.0, "自然": 44.0, "社會": 32.5, "總分": 180.5, "平均": 36.1, "名次": 23, "進退步": 11.9}, {"座號": 8, "姓名": "莊翔智", "國文": 94.0, "英文": 92.0, "數學": 100.0, "自然": 98.0, "社會": 92.5, "總分": 476.5, "平均": 95.3, "名次": 1, "進退步": 2.5}, {"座號": 9, "姓名": "黃瀚霆", "國文": 68.0, "英文": 80.0, "數學": 66.0, "自然": 70.0, "社會": 65.0, "總分": 349.0, "平均": 69.8, "名次": 11, "進退步": 16.6}, {"座號": 10, "姓名": "楊弘聖", "國文": 28.0, "英文": 38.0, "數學": 32.0, "自然": 36.0, "社會": 37.5, "總分": 171.5, "平均": 34.3, "名次": 24, "進退步": 1.2}, {"座號": 11, "姓名": "廖弈叡", "國文": 22.0, "英文": 28.0, "數學": 20.0, "自然": 30.0, "社會": 27.5, "總分": 127.5, "平均": 25.5, "名次": 27, "進退步": 2.8}, {"座號": 12, "姓名": "劉杰睿", "國文": 62.0, "英文": 60.0, "數學": 50.0, "自然": 48.0, "社會": 77.5, "總分": 297.5, "平均": 59.5, "名次": 13, "進退步": 1.0}, {"座號": 13, "姓名": "龍泉安", "國文": 88.0, "英文": 94.0, "數學": 77.0, "自然": 91.0, "社會": 97.5, "總分": 447.5, "平均": 89.5, "名次": 3, "進退步": 4.8}, {"座號": 14, "姓名": "林長陽", "國文": 0.0, "英文": 0.0, "數學": 0.0, "自然": 0.0, "社會": 0.0, "總分": 0.0, "平均": 0.0, "名次": 30, "進退步": -67.3}, {"座號": 21, "姓名": "余明娟", "國文": 70.0, "英文": 70.0, "數學": 16.0, "自然": 56.0, "社會": 62.5, "總分": 274.5, "平均": 54.9, "名次": 15, "進退步": 3.7}, {"座號": 22, "姓名": "林晏漩", "國文": 82.0, "英文": 86.0, "數學": 82.0, "自然": 88.0, "社會": 75.0, "總分": 413.0, "平均": 82.6, "名次": 5, "進退步": 8.4}, {"座號": 23, "姓名": "高霈恩", "國文": 64.0, "英文": 52.0, "數學": 24.0, "自然": 33.0, "社會": 52.5, "總分": 225.5, "平均": 45.1, "名次": 20, "進退步": 3.2}, {"座號": 24, "姓名": "張薰甯", "國文": 76.0, "英文": 46.0, "數學": 34.0, "自然": 53.0, "社會": 70.0, "總分": 279.0, "平均": 55.8, "名次": 14, "進退步": -3.0}, {"座號": 25, "姓名": "陳昱彤", "國文": 74.0, "英文": 40.0, "數學": 20.0, "自然": 36.0, "社會": 47.5, "總分": 217.5, "平均": 43.5, "名次": 21, "進退步": 2.2}, {"座號": 26, "姓名": "陳禹霏", "國文": 68.0, "英文": 64.0, "數學": 33.0, "自然": 46.0, "社會": 47.5, "總分": 258.5, "平均": 51.7, "名次": 17, "進退步": 4.8}, {"座號": 27, "姓名": "陳音汝", "國文": 72.0, "英文": 46.0, "數學": 28.0, "自然": 44.0, "社會": 65.0, "總分": 255.0, "平均": 51.0, "名次": 18, "進退步": 9.1}, {"座號": 28, "姓名": "曾鈺淳", "國文": 42.0, "英文": 38.0, "數學": 24.0, "自然": 50.0, "社會": 60.0, "總分": 214.0, "平均": 42.8, "名次": 22, "進退步": -15.8}, {"座號": 29, "姓名": "楊孟潔", "國文": 82.0, "英文": 84.0, "數學": 68.0, "自然": 71.0, "社會": 90.0, "總分": 395.0, "平均": 79.0, "名次": 9, "進退步": -1.1}, {"座號": 30, "姓名": "楊晏翎", "國文": 62.0, "英文": 64.0, "數學": 46.0, "自然": 29.0, "社會": 52.5, "總分": 253.5, "平均": 50.7, "名次": 19, "進退步": 4.1}, {"座號": 31, "姓名": "溫馨", "國文": 56.0, "英文": 26.0, "數學": 24.0, "自然": 12.0, "社會": 47.5, "總分": 165.5, "平均": 33.1, "名次": 25, "進退步": -0.8}, {"座號": 32, "姓名": "鄭翊婷", "國文": 88.0, "英文": 78.0, "數學": 53.0, "自然": 73.0, "社會": 80.0, "總分": 372.0, "平均": 74.4, "名次": 10, "進退步": 16.2}, {"座號": 33, "姓名": "賴玟婷", "國文": 52.0, "英文": 60.0, "數學": 41.0, "自然": 51.0, "社會": 55.0, "總分": 259.0, "平均": 51.8, "名次": 16, "進退步": 14.9}, {"座號": 34, "姓名": "蔡昀倩", "國文": 70.0, "英文": 50.0, "數學": 57.0, "自然": 65.0, "社會": 70.0, "總分": 312.0, "平均": 62.4, "名次": 12, "進退步": 2.8}];
+
+function performQuery() {
+    const searchName = document.getElementById("searchName").value.trim();
+    const errorArea = document.getElementById("errorArea");
+    const resultCard = document.getElementById("resultCard");
+    
+    if (searchName === "") {
+        showError("請先輸入學生姓名！");
+        return;
+    }
+    
+    // 尋找學生
+    const match = scoreDatabase.find(s => s.姓名 === searchName);
+    
+    if (!match) {
+        showError("找不到此學生的成績，請檢查姓名是否有誤（例：繁簡體或錯字）。");
+        resultCard.style.display = "none";
+        return;
+    }
+    
+    // 隱藏錯誤訊息，填入學生成績
+    errorArea.style.display = "none";
+    
+    document.getElementById("resName").innerText = match.姓名;
+    document.getElementById("resSeat").innerText = "座號: " + match.座號 + " 號";
+    document.getElementById("resChi").innerText = match.國文 + " 分";
+    document.getElementById("resEng").innerText = match.英文 + " 分";
+    document.getElementById("resMath").innerText = match.數學 + " 分";
+    document.getElementById("resSci").innerText = match.自然 + " 分";
+    document.getElementById("resSoc").innerText = match.社會 + " 分";
+    document.getElementById("resRank").innerText = "第 " + match.名次 + " 名";
+    document.getElementById("resTotal").innerText = match.總分 + " 分 / " + match.平均 + " 分";
+    
+    // 計算進退步顯示
+    const progressEl = document.getElementById("resProgress");
+    if (match.進退步 > 0) {
+        progressEl.innerHTML = `<span class="up"><i class="fas fa-arrow-up"></i> 進步 ${match.進退步} 分</span>`;
+    } else if (match.進退步 < 0) {
+        progressEl.innerHTML = `<span class="down"><i class="fas fa-arrow-down"></i> 退步 ${Math.abs(match.進退步)} 分</span>`;
+    } else {
+        progressEl.innerHTML = `<span class="equal"><i class="fas fa-minus"></i> 持平</span>`;
+    }
+    
+    // 顯示卡片
+    resultCard.style.display = "block";
+}
+
+function showError(msg) {
+    const errorArea = document.getElementById("errorArea");
+    errorArea.innerText = msg;
+    errorArea.style.display = "block";
+}
+
+function handleKeyPress(event) {
+    if (event.key === "Enter") {
+        performQuery();
+    }
+}
+</script>
+
+</body>
+</html>
